@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ test.details.title if test.details and test.details.title else "Test Series Details" }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fffbe7 0%, #ffd700 60%, #1a237e 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header {
+            background: #1a237e;
+            color: #ffd700;
+            text-align: center;
+            padding: 12px 8px;
+            font-size: 1.15rem; /* smaller header */
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            box-shadow: 0 2px 10px #ffd70022;
+        }
+        
+        .nav-btn, .back-float {
+            background: #ffd700;
+            color: #1a237e;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+            display: inline-block;
+            margin: 18px 0 0 0;
+        }
+        
+        .nav-btn:hover {
+            background: #1a237e;
+            color: #ffd700;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 32px auto 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 18px;
+            box-shadow: 0 4px 18px #ffd70060, 0 2px 12px #1a237e22;
+            padding: 0 0 24px 0;
+        }
+        
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+            border-radius: 18px 18px 0 0;
+            margin-bottom: 0;
+        }
+        
+        .tab {
+            padding: 16px 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-weight: bold;
+            color: #333;
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 1em;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .tab.active {
+            color: #1a237e;
+            box-shadow: inset 0 -3px 0 #ffd700;
+            background: #fffbe7;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 24px 24px 10px 24px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+            animation: fadeIn 0.3s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .section-title {
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+            color: #1a237e;
+            font-weight: bold;
+        }
+        
+        ul {
+            padding-left: 1.2rem;
+        }
+        
+        a.pdf-link,
+        a.quiz-link,
+        a.video-link {
+            color: #fff;
+            background: #1a237e;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 6px;
+            padding: 8px 16px;
+            margin: 4px 0;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+        
+        a.pdf-link:hover,
+        a.quiz-link:hover,
+        a.video-link:hover {
+            background: #ffd700;
+            color: #1a237e;
+        }
+        
+        .empty-msg {
+            color: #888;
+            font-style: italic;
+        }
+        
+        @media (max-width: 600px) {
+            .header {
+                font-size: 1.2em;
+                padding: 16px 4px 10px 4px;
+            }
+            .container {
+                padding: 0 0 10px 0;
+            }
+            .tab {
+                font-size: 0.95em;
+                padding: 12px 8px;
+            }
+            .tab-content {
+                padding: 14px 6px 8px 6px;
+            }
+        }
+        /* Improved header layout */
+    .header-row { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 900px; margin: 0 auto; }
+    .header-title { font-size: 1.15rem; font-weight: 800; color: #ffd700; text-align: center; }
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        /* Floating back button for quick access */
+        .back-float {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            background: #1a237e;
+            color: #ffd700;
+            padding: 10px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            box-shadow: 0 6px 18px #1a237e33;
+            z-index: 999;
+        }
+        .back-float:hover { background: #ffd700; color: #1a237e; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NL1TBD5YXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-NL1TBD5YXB');
+    </script>
+</head>
+
+<body>
+    <a href="/test-series" class="back-float">Back</a>
+    <div class="header">
+        <div class="header-row">
+            <div class="header-title">{{ test.title if test.title else (test.details.title if test.details and test.details.title else "Test Series Details") }}</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab(0)">Overview</button>
+            <button class="tab" onclick="showTab(1)">Schedule PDFs</button>
+            <button class="tab" onclick="showTab(2)">Quizzes</button>
+            <button class="tab" onclick="showTab(3)">Solution PDFs</button>
+            <button class="tab" onclick="showTab(4)">Videos</button>
+        </div>
+        <div class="tab-content active">
+            <div class="section-title">Overview</div>
+            <div>
+                {{ overview|safe if overview else '<span class="empty-msg">No overview available.</span>' }}
+            </div>
+        </div>
+        <div class="tab-content">
+            <div class="section-title">Schedule PDFs</div>
+            {% if schedule_pdfs and schedule_pdfs|length > 0 %}
+            <ul>
+                {% for pdf in schedule_pdfs %}
+                <li>
+                    <a class="pdf-link" href="{{ pdf.url }}" target="_blank">{{ pdf.name or 'PDF' }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="empty-msg">No schedule PDFs available.</span> {% endif %}
+        </div>
+        <div class="tab-content">
+            <div class="section-title">Quizzes</div>
+            {% if quizzes and quizzes|length > 0 %}
+            <ul>
+                {% for quiz in quizzes %}
+                <li>
+                    <a class="quiz-link" href="/test-series/{{ test.id }}/quiz/{{ quiz.id }}">{{ quiz.title or 'Quiz' }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="empty-msg">No quizzes available.</span> {% endif %}
+        </div>
+        <div class="tab-content">
+            <div class="section-title">Solution PDFs</div>
+            {% if solution_pdfs and solution_pdfs|length > 0 %}
+            <ul>
+                {% for pdf in solution_pdfs %}
+                <li>
+                    <a class="pdf-link" href="{{ pdf.url }}" target="_blank">{{ pdf.name or 'Solution PDF' }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="empty-msg">No solution PDFs available.</span> {% endif %}
+        </div>
+        <div class="tab-content">
+            <div class="section-title">Videos</div>
+            {% if videos and videos|length > 0 %}
+            <ul>
+                {% for video in videos %}
+                <li>
+                    <a class="video-link" href="{{ video.url }}" target="_blank">{{ video.name or 'Video' }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <span class="empty-msg">No videos available.</span> {% endif %}
+        </div>
+    </div>
+    <script>
+        function showTab(idx) {
+            var tabs = document.querySelectorAll('.tab');
+            var contents = document.querySelectorAll('.tab-content');
+            tabs.forEach(function(tab, i) {
+                tab.classList.toggle('active', i === idx);
+                contents[i].classList.toggle('active', i === idx);
+            });
+        }
+    </script>
+</body>
+
+</html>

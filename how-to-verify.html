@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Verify - Setty Brother</title>
+<style>
+  :root{
+    --bg1:#071021;
+    --bg2:#0f1724;
+    --accent:#00e6ff;
+    --accent2:#7b2cff;
+    --success:#2be7a6;
+    --danger:#ff6b6b;
+    --card-border: rgba(255,255,255,0.06);
+    --telegram-blue: #0088cc;
+  }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#eaf6ff;}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .card{width:100%;max-width:700px;border-radius:18px;padding:32px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid var(--card-border);box-shadow:0 10px 40px rgba(2,6,23,0.6);position:relative;overflow:hidden;}
+  .glow{position:absolute;right:-120px;top:-120px;width:420px;height:420px;background:radial-gradient(circle at 30% 30%,rgba(0,230,255,0.12),transparent 20%),radial-gradient(circle at 70% 70%,rgba(123,44,255,0.08),transparent 20%);filter:blur(30px);pointer-events:none;}
+
+  .brand{text-align:center;margin-bottom:28px;}
+  .brand h1{font-size:26px;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0 0 4px 0;}
+  .brand p{color:rgba(234,246,255,0.5);font-size:14px;margin:0;}
+
+  .tabs{display:flex;gap:10px;margin-bottom:28px;}
+  .tab{flex:1;padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,0.08);background:transparent;color:rgba(234,246,255,0.6);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+  .tab.active{border-color:var(--accent);background:rgba(0,230,255,0.08);color:var(--accent);}
+
+  .section{display:none;}
+  .section.active{display:block;}
+
+  /* --- PURCHASED SECTION --- */
+  .verify-box{background:rgba(0,136,204,0.08);border:1px solid rgba(0,136,204,0.2);border-radius:14px;padding:22px;}
+  .verify-box p{color:rgba(234,246,255,0.7);font-size:14px;margin:0 0 16px 0;line-height:1.6;}
+  .steps-small{margin:0 0 18px 0;padding:0;list-style:none;}
+  .steps-small li{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:14px;color:rgba(234,246,255,0.75);}
+  .step-dot{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#021;flex-shrink:0;margin-top:1px;}
+  .btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+  .btn-verify{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#021;}
+  .btn-verify:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,230,255,0.2);}
+  .btn-telegram{background:var(--telegram-blue);color:white;display:flex;align-items:center;justify-content:center;gap:10px;}
+  .btn-telegram:hover{background:#0077b3;transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,136,204,0.3);}
+
+  /* --- NOT PURCHASED SECTION --- */
+  .purchase-box{text-align:center;}
+  .purchase-icon{font-size:56px;margin-bottom:16px;}
+  .purchase-box h2{font-size:20px;font-weight:800;color:white;margin:0 0 10px 0;}
+  .purchase-box p{color:rgba(234,246,255,0.6);font-size:14px;line-height:1.7;margin:0 0 24px 0;}
+  .features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;text-align:left;}
+  .feature{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:12px 14px;font-size:13px;color:rgba(234,246,255,0.75);}
+  .feature span{display:block;font-weight:700;color:white;margin-bottom:3px;}
+  .contact-box{background:rgba(0,136,204,0.1);border:1px solid rgba(0,136,204,0.25);border-radius:14px;padding:20px;margin-bottom:16px;}
+  .contact-box p{color:rgba(234,246,255,0.7);font-size:14px;margin:0 0 14px 0;}
+
+  @media(max-width:500px){
+    .features{grid-template-columns:1fr;}
+    .tabs{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="glow"></div>
+
+    <div class="brand">
+      <h1>Setty Brother</h1>
+      <p>UPSC Classes — Premium Content</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('purchased')">✅ Already Purchased</button>
+      <button class="tab" onclick="showTab('notpurchased')">🛒 Purchase Karna Hai</button>
+    </div>
+
+    <!-- SECTION 1: Already Purchased -->
+    <div class="section active" id="sec-purchased">
+      <div class="verify-box">
+        <p>Channel join karo aur apna Telegram username daalke verify karo — turant access milega!</p>
+        <ul class="steps-small">
+          <li>
+            <div class="step-dot">1</div>
+            Pehle hamara Telegram channel join karo
+          </li>
+          <li>
+            <div class="step-dot">2</div>
+            Verify page pe jaao aur apna Telegram username daalo (jaise @Udaysetty)
+          </li>
+          <li>
+            <div class="step-dot">3</div>
+            Verify button dabao — 72 ghante ka access milega!
+          </li>
+        </ul>
+        <a href="https://t.me/upscclasses24" target="_blank">
+          <button class="btn btn-telegram" style="margin-bottom:12px;">
+            <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" width="22" height="22"> 
+            Join @upscclasses24
+          </button>
+        </a>
+        <button class="btn btn-verify" onclick="window.location.href='/verify'">
+          Verify Karo →
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Not Purchased -->
+    <div class="section" id="sec-notpurchased">
+      <div class="purchase-box">
+        <div class="purchase-icon">🎓</div>
+        <h2>Setty Brother Premium</h2>
+        <p>UPSC preparation ke liye best content — video lectures, test series, PDF notes aur bahut kuch!</p>
+
+        <div class="features">
+          <div class="feature"><span>📹 Video Lectures</span>Expert teachers ke saath</div>
+          <div class="feature"><span>📝 Test Series</span>Practice & improve karo</div>
+          <div class="feature"><span>📄 PDF Notes</span>Sabse important notes</div>
+          <div class="feature"><span>🔔 Updates</span>Daily class updates</div>
+        </div>
+
+        <div class="contact-box">
+          <p>Purchase karne ke liye humse Telegram pe contact karo — hum turant reply karenge!</p>
+          <a href="https://t.me/Udaysetty" target="_blank">
+            <button class="btn btn-telegram">
+              <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" width="22" height="22">
+              @Udaysetty se Contact Karo
+            </button>
+          </a>
+        </div>
+
+        <p style="font-size:13px;color:rgba(234,246,255,0.4);">Purchase hone ke baad channel join karo aur "Already Purchased" tab se verify karo.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function showTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tab).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>

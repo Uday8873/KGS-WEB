@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Details — Batch Zone</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:#1a237e;--navy-mid:#283593;--navy-light:#3949ab;
+      --gold:#f59e0b;--gold-pale:rgba(245,158,11,0.1);
+      --bg:#eef0f8;--card:#fff;--text:#1e1e2e;--muted:#6b7280;
+      --r:16px;
+    }
+    html,body{height:100%;margin:0;padding:0;overflow:hidden;}
+    *,*::before,*::after{box-sizing:border-box;}
+    body{
+      font-family:'Nunito',sans-serif;
+      background:var(--bg);color:var(--text);
+      display:flex;flex-direction:column;
+    }
+
+    /* HEADER */
+    .header{
+      background:linear-gradient(135deg,#0d1557,var(--navy),#1565c0);
+      padding:12px 16px;
+      display:flex;align-items:center;gap:10px;
+      box-shadow:0 4px 20px rgba(13,21,87,0.4);
+      flex-shrink:0;
+    }
+    .back-btn{
+      display:flex;align-items:center;
+      background:rgba(255,255,255,0.12);
+      border:1.5px solid rgba(255,255,255,0.25);
+      color:#fff;padding:7px 12px;border-radius:50px;
+      font-size:0.82rem;font-weight:700;cursor:pointer;
+      text-decoration:none;transition:all 0.2s;white-space:nowrap;
+    }
+    .back-btn:hover{background:rgba(255,255,255,0.22);}
+    .header-title{
+      font-family:'Baloo 2',sans-serif;
+      font-size:1rem;font-weight:700;color:#fff;
+      flex:1;text-align:center;
+      overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+    }
+    .loading-dot{
+      display:inline-block;width:8px;height:8px;
+      background:var(--gold);border-radius:50%;
+      animation:pulse 1s ease-in-out infinite;
+      margin-left:8px;vertical-align:middle;
+    }
+    @keyframes pulse{0%,100%{opacity:0.4;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
+
+    /* NAV TABS */
+    .nav-tabs{
+      background:var(--card);
+      display:flex;
+      border-bottom:2px solid rgba(26,35,126,0.06);
+      flex-shrink:0;
+      box-shadow:0 2px 8px rgba(26,35,126,0.06);
+    }
+    .tab-item{
+      flex:1;display:flex;flex-direction:column;align-items:center;
+      gap:3px;padding:10px 4px 8px;
+      cursor:pointer;
+      border-bottom:3px solid transparent;
+      transition:all 0.22s;
+      color:var(--muted);
+      font-size:0.7rem;font-weight:700;
+      user-select:none;
+    }
+    .tab-item .material-icons{font-size:1.25rem;transition:color 0.2s;}
+    .tab-item.active{
+      color:var(--navy);
+      border-bottom-color:var(--gold);
+      background:linear-gradient(to bottom,transparent,var(--gold-pale));
+    }
+    .tab-item.active .material-icons{color:var(--gold);}
+    .tab-item:hover:not(.active){background:rgba(26,35,126,0.04);}
+
+    /* FRAME */
+    .frame-wrap{
+      flex:1;position:relative;
+      background:var(--bg);overflow:hidden;
+    }
+    .frame-loading-overlay{
+      position:absolute;inset:0;
+      background:var(--bg);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:16px;z-index:10;
+      transition:opacity 0.3s;
+    }
+    .spinner-ring{
+      width:48px;height:48px;
+      border:4px solid rgba(26,35,126,0.12);
+      border-top-color:var(--navy);
+      border-radius:50%;
+      animation:spin 0.9s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .frame-loading-overlay p{
+      font-size:0.85rem;color:var(--muted);font-weight:600;
+    }
+    iframe{
+      width:100%;height:100%;border:none;
+      display:block;opacity:0;transition:opacity 0.4s;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="/batches" class="back-btn">
+      <span class="material-icons" style="font-size:1rem;">arrow_back</span>
+    </a>
+    <div class="header-title" id="batchTitle">Loading<span class="loading-dot"></span></div>
+    <div style="width:36px"></div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="tab-item active" data-tab="today">
+      <span class="material-icons">today</span>Today
+    </div>
+    <div class="tab-item" data-tab="classroom">
+      <span class="material-icons">class</span>Classroom
+    </div>
+    <div class="tab-item" data-tab="updates">
+      <span class="material-icons">notifications</span>Updates
+    </div>
+    <div class="tab-item" data-tab="timetable">
+      <span class="material-icons">schedule</span>Timetable
+    </div>
+  </nav>
+
+  <div class="frame-wrap">
+    <div class="frame-loading-overlay" id="loadingOverlay">
+      <div class="spinner-ring"></div>
+      <p>Loading...</p>
+    </div>
+    <iframe id="contentFrame"></iframe>
+  </div>
+
+  <script>
+    const frame = document.getElementById('contentFrame');
+    const overlay = document.getElementById('loadingOverlay');
+    const titleEl = document.getElementById('batchTitle');
+
+    function getBatchId() {
+      const parts = location.pathname.split('/');
+      return parts[parts.length-1] || '591';
+    }
+
+    async function fetchTitle() {
+      try {
+        const res = await fetch('https://sahuvijay143.github.io/kgs_batch_list/New_Sunny.json');
+        const list = await res.json();
+        const batch = list.find(b => String(b.id) === String(getBatchId()));
+        titleEl.innerHTML = batch?.title || 'Batch Details';
+      } catch {
+        titleEl.textContent = 'Batch Details';
+      }
+    }
+
+    function loadSection(tab) {
+      const id = getBatchId();
+      const urls = {
+        today: `/today_class.html?batch_id=${id}`,
+        classroom: `/classroom.html?batch_id=${id}`,
+        updates: `/updates.html?batch_id=${id}`,
+        timetable: `/timetable.html?batch_id=${id}`
+      };
+      overlay.style.opacity = '1'; overlay.style.pointerEvents = 'auto';
+      frame.style.opacity = '0';
+      frame.src = urls[tab];
+    }
+
+    frame.addEventListener('load', () => {
+      frame.style.opacity = '1';
+      overlay.style.opacity = '0';
+      overlay.style.pointerEvents = 'none';
+    });
+
+    document.querySelectorAll('.tab-item').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab-item').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        loadSection(t.dataset.tab);
+      });
+    });
+
+    fetchTitle();
+    loadSection('today');
+  </script>
+</body>
+</html>

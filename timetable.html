@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable - Study Mate × Sunny</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+         :root {
+            --primary-dark: #1a237e;
+            --primary-light: #3f51b5;
+            --accent: #ff9800;
+            --bg-start: #e3f0ff;
+            --bg-end: #ffe0b2;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --shadow-strong: rgba(0, 0, 0, 0.15);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        header img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            background: var(--card-bg);
+            box-shadow: 0 2px 8px var(--shadow-strong);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(90deg, var(--accent), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .timetable-img {
+            width: 100%;
+            border-radius: 12px;
+            border: 3px solid var(--accent);
+            box-shadow: 0 4px 16px var(--shadow-light);
+            transition: transform 0.2s;
+        }
+
+        .timetable-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 24px var(--shadow-strong);
+        }
+
+        .placeholder {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #888;
+            margin-top: 40px;
+        }
+
+        /* Spinner Styles */
+        .spinner-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #e0e0e0;
+            border-top-color: var(--primary-dark);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main id="timetableArea">
+    </main>
+    <script>
+        function spinner() {
+            return `
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>`;
+        }
+
+        async function loadTimetable() {
+            const area = document.getElementById('timetableArea');
+            area.innerHTML = spinner();
+            try {
+                const res = await fetch(`/api/timetable/${new URLSearchParams(window.location.search).get('batch_id') || '591'}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const {
+                    timetable = {}
+                } = await res.json();
+                const url = timetable.large;
+                if (url) area.innerHTML = `<img src="${url}" class="timetable-img" alt="Timetable">`;
+                else area.innerHTML = '<p class="placeholder">No timetable available.</p>';
+            } catch (e) {
+                area.innerHTML = '<p class="placeholder">Error loading timetable.</p>';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadTimetable);
+    </script>
+</body>
+
+</html>

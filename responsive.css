@@ -1,0 +1,301 @@
+/* ===== BATCH KE ADDA - Premium Design System ===== */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap');
+
+:root {
+    --navy: #1a237e;
+    --navy-mid: #283593;
+    --navy-light: #3949ab;
+    --gold: #f59e0b;
+    --gold-light: #fcd34d;
+    --gold-pale: rgba(245, 158, 11, 0.12);
+    --bg: #f0f2f8;
+    --bg-card: #ffffff;
+    --text: #1e1e2e;
+    --text-muted: #6b7280;
+    --border: rgba(26, 35, 126, 0.1);
+    --shadow-sm: 0 2px 8px rgba(26,35,126,0.08);
+    --shadow-md: 0 6px 24px rgba(26,35,126,0.12);
+    --shadow-lg: 0 12px 40px rgba(26,35,126,0.18);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 80px;
+}
+
+/* ===== HEADER ===== */
+.premium-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1565c0 100%);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(26,35,126,0.35);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+}
+
+.premium-header .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.premium-header .logo-img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2.5px solid var(--gold);
+    box-shadow: 0 0 0 4px rgba(245,158,11,0.2);
+    object-fit: cover;
+}
+
+.premium-header .brand-name {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+}
+
+.premium-header .brand-name span {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--gold-light);
+    letter-spacing: 0.5px;
+}
+
+/* ===== MARQUEE ===== */
+.marquee-wrap {
+    background: var(--navy);
+    overflow: hidden;
+    padding: 6px 0;
+    border-bottom: 2px solid var(--gold);
+}
+.marquee-inner {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marquee 18s linear infinite;
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: linear-gradient(90deg, #ffd700, #ff9800, #ffd700, #fff176, #ffd700);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: marquee 18s linear infinite, rgbShift 4s linear infinite;
+    padding-left: 100%;
+}
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
+@keyframes rgbShift { 0%{background-position:0%} 100%{background-position:300%} }
+
+/* ===== GRID ===== */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 24px 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ===== CARDS ===== */
+.premium-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    border: 1.5px solid var(--border);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+}
+.premium-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--navy), var(--gold));
+}
+.premium-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.btn-gold {
+    background: linear-gradient(135deg, var(--gold), #e08e00);
+    color: var(--navy);
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+}
+.btn-back:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== SEARCH ===== */
+.search-wrap {
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+.search-input {
+    width: 100%;
+    padding: 14px 20px 14px 48px;
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    background: var(--bg-card);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow-sm);
+}
+.search-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+}
+.search-wrap-relative {
+    position: relative;
+}
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.2rem;
+}
+
+/* ===== SKELETON ===== */
+.skeleton {
+    background: linear-gradient(90deg, #e8eaf6 25%, #f0f2ff 50%, #e8eaf6 75%);
+    background-size: 200% 100%;
+    animation: skeleton-pulse 1.4s infinite linear;
+    border-radius: 8px;
+}
+@keyframes skeleton-pulse {
+    0%{background-position:200% 0} 100%{background-position:-200% 0}
+}
+
+/* ===== FLOATING BUTTONS ===== */
+.fab-telegram {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #0088cc, #005f8e);
+    color: #fff;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,136,204,0.4);
+    text-decoration: none;
+    z-index: 1000;
+    transition: transform 0.2s;
+}
+.fab-telegram:hover { transform: scale(1.1) rotate(-5deg); }
+
+/* ===== NAV TABS ===== */
+.nav-tabs-bar {
+    display: flex;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    margin: 12px 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+}
+.nav-tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 4px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.nav-tab-item .material-icons { font-size: 1.3rem; }
+.nav-tab-item.active {
+    color: var(--navy);
+    border-bottom-color: var(--gold);
+    background: var(--gold-pale);
+}
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* ===== TAG / BADGE ===== */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.badge-gold { background: var(--gold-pale); color: #92400e; border: 1px solid rgba(245,158,11,0.3); }
+.badge-navy { background: rgba(26,35,126,0.1); color: var(--navy); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+    .card-grid { grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+    .premium-header .brand-name { font-size: 1rem; }
+}
+@media (max-width: 380px) {
+    .card-grid { grid-template-columns: 1fr; }
+}

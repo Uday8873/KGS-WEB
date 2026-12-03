@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='test_series/style.css') }}">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fffbe7 0%, #ffd700 60%, #1a237e 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #222;
+        }
+        
+        .nav-brand {
+            font-size: 2em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ffd700, #1a237e 80%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.2px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 18px;
+        }
+        
+        .nav-btn {
+            background: #1a237e;
+            color: #ffd700;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .nav-btn:hover {
+            background: #ffd700;
+            color: #1a237e;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 32px auto 0 auto;
+            padding: 0 12px;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #1a237e;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px #ffd70040;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            margin-bottom: 2.5rem;
+        }
+        
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 18px;
+            border: 2.5px solid #ffd700;
+            box-shadow: 0 4px 18px #ffd70060, 0 2px 12px #1a237e22;
+            overflow: hidden;
+            transition: box-shadow 0.22s, transform 0.22s;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .card:hover {
+            box-shadow: 0 0 38px #ffd700b0, 0 2px 12px #1a237e33;
+            transform: translateY(-8px) scale(1.03);
+            background: #fffde7;
+        }
+        
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 2px solid #ffd700;
+        }
+        
+        .card-content {
+            padding: 18px 18px 12px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .card-content h3 {
+            font-size: 1.25em;
+            color: #1a237e;
+            font-weight: bold;
+            margin: 0 0 6px 0;
+            letter-spacing: 0.5px;
+            min-height: 2.5em;
+        }
+        
+        .details {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.08em;
+            margin-bottom: 2px;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: #1a237e;
+            background: #ffd70033;
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+        
+        .free {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .original-price {
+            text-decoration: line-through;
+            color: #b2bec3;
+            margin-left: 0.5rem;
+            font-size: 0.98em;
+        }
+        
+        .meta {
+            display: flex;
+            gap: 18px;
+            color: #636e72;
+            font-size: 1em;
+            margin-bottom: 2px;
+        }
+        
+        .start-date {
+            color: #0984e3;
+            font-size: 0.98em;
+            margin-top: 2px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1.5px solid #ffd700;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #1a237e;
+            background: #fffbe7;
+            font-weight: bold;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .page-btn.active,
+        .page-btn:hover {
+            background: #ffd700;
+            color: #1a237e;
+            border-color: #ffd700;
+        }
+        
+        .promo-float {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            background: linear-gradient(90deg, #ffd700 60%, #1a237e 100%);
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 18px 18px 0 18px;
+            font-size: 1.13em;
+            font-weight: bold;
+            box-shadow: 0 2px 18px #ffd700a0;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: floatPromo 2s infinite alternate;
+        }
+        
+        @keyframes floatPromo {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-8px);
+            }
+        }
+        
+        .promo-float a {
+            color: #fff;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+        
+        .back-btn-float {
+            position: fixed;
+            left: 18px;
+            bottom: 18px;
+            background: #1a237e;
+            color: #ffd700;
+            border: none;
+            border-radius: 18px 0 18px 18px;
+            padding: 12px 22px;
+            font-size: 1.1em;
+            font-weight: bold;
+            box-shadow: 0 2px 18px #1a237e80;
+            z-index: 999;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .back-btn-float:hover {
+            background: #ffd700;
+            color: #1a237e;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 0 4px;
+            }
+        }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NL1TBD5YXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-NL1TBD5YXB');
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="section-title">Test Series </div>
+        <div class="grid">
+            {% for test in tests %}
+            <a href="{{ url_for('test_series_details', test_id=test.id) }}" class="card-link">
+                <div class="card">
+                    <img src="{{ test.thumb }}" alt="{{ test.title }}">
+                    <div class="card-content">
+                        <h3>{{ test.title }}</h3>
+                        <div class="details">
+                            <span class="price">
+                                {% if test.price == "0" or test.price == 0 %}
+                                <span class="free">FREE</span> {% else %} ₹{{ test.price }} {% if test.non_discount_price != test.price %}
+                            <span class="original-price">₹{{ test.non_discount_price }}</span> {% endif %} {% endif %}
+                            </span>
+                        </div>
+                        <div class="meta">
+                            <span>📚 {{ test.total_quizzes }} Tests</span>
+                            <span>❓ {{ test.total_questions }} Questions</span>
+                        </div>
+                        {% if test.published_at %}
+                        <div class="start-date">
+                            Starts from: {{ test.published_at.split('T')[0] }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="pagination">
+            {% if current_page > 1 %}
+                <a href="{{ url_for('test_series_dashboard', page=current_page-1) }}" class="page-btn">Previous</a>
+            {% endif %}
+            {% for page in range(1, total_pages + 1) %}
+                <a href="{{ url_for('test_series_dashboard', page=page) }}" class="page-btn {% if page == current_page %}active{% endif %}">
+                    {{ page }}
+                </a>
+            {% endfor %}
+            {% if current_page < total_pages %}
+                <a href="{{ url_for('test_series_dashboard', page=current_page+1) }}" class="page-btn">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

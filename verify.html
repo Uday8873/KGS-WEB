@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Telegram Verification</title>
+<style>
+  :root{
+    --bg1:#071021;
+    --bg2:#0f1724;
+    --glass: rgba(255,255,255,0.04);
+    --accent:#00e6ff;
+    --accent2:#7b2cff;
+    --success:#2be7a6;
+    --danger:#ff6b6b;
+    --card-border: rgba(255,255,255,0.06);
+    --telegram-blue: #0088cc;
+  }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+  html,body{height:100%;margin:0;background: radial-gradient(1200px 600px at 10% 10%, rgba(34,98,255,0.10), transparent 10%), linear-gradient(180deg,var(--bg1),var(--bg2)); color:#eaf6ff;}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;}
+  .card{
+    width:100%; max-width:680px; border-radius:18px; padding:28px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid var(--card-border); box-shadow: 0 10px 40px rgba(2,6,23,0.6), 0 0 40px rgba(123,44,255,0.03);
+    backdrop-filter: blur(10px) saturate(120%);
+    position:relative; overflow:hidden;
+  }
+
+  /* decorative glow */
+  .glow {
+    position:absolute; right:-120px; top:-120px; width:420px; height:420px; background: radial-gradient(circle at 30% 30%, rgba(0,230,255,0.12), transparent 20%), radial-gradient(circle at 70% 70%, rgba(123,44,255,0.08), transparent 20%); filter: blur(30px); pointer-events:none;
+  }
+
+  .row{display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+  .left{flex:0 0 120px;display:flex;align-items:center;justify-content:center;}
+  .right{flex:1;}
+
+  /* lock circle */
+  .lock-wrap{
+    width:108px;height:108px;border-radius:999px;background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.25);
+  }
+  .lock{
+    width:62px;height:62px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;
+  }
+  /* animated lock lines */
+  .lock svg { filter: drop-shadow(0 6px 18px rgba(0,0,0,0.6)); }
+
+  h1{font-size:22px;margin:0 0 6px 0; color:linear-gradient(45deg,var(--accent),var(--accent2));}
+  .subtitle{color:rgba(234,246,255,0.74);font-size:14px;margin-bottom:8px;}
+  .desc{color:rgba(234,246,255,0.60);font-size:14px;margin-top:6px;line-height:1.45;}
+
+  .btns{display:flex;gap:12px;margin-top:18px;flex-direction:column;align-items:center;}
+  .btn{
+    padding:12px 24px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font-size:14px;transition:transform .3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .3s ease, opacity .12s ease, background .3s ease; width:260px;
+  }
+  .btn:focus{outline:none}
+  .btn-telegram{
+    background: var(--telegram-blue);
+    color: white;
+    box-shadow:0 8px 30px rgba(0,136,204,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-telegram i {
+    font-size: 20px;
+  }
+  .btn-telegram:hover{
+    background: #0077b3;
+    transform:translateY(-6px) scale(1.05);
+    box-shadow:0 15px 40px rgba(0,136,204,0.4);
+  }
+  
+  .btn-verify{background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#021; box-shadow:0 8px 30px rgba(0,230,255,0.12);}
+  .btn-how{background:transparent;border:1px solid rgba(255,255,255,0.06); color:#dff7ff;}
+  
+  /* hover / touch animation */
+  .btn:hover{transform:translateY(-6px) scale(1.05); box-shadow:0 15px 40px rgba(2,6,23,0.5), 0 8px 24px rgba(123,44,255,0.12);}
+  .btn:active{transform:translateY(-2px) scale(0.98);}
+
+  /* verified home button */
+  .btn-how.home {
+    background: linear-gradient(135deg, rgba(43,231,166,0.2), rgba(0,230,255,0.15));
+    border: 1.5px solid rgba(43,231,166,0.4);
+    color: var(--success);
+    box-shadow: 0 10px 35px rgba(43,231,166,0.1);
+    animation: slideInCenter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn-how.home:hover {
+    background: linear-gradient(135deg, rgba(43,231,166,0.3), rgba(0,230,255,0.25));
+    border-color: rgba(43,231,166,0.6);
+    box-shadow: 0 18px 50px rgba(43,231,166,0.2), inset 0 0 20px rgba(43,231,166,0.08);
+    transform: translateY(-8px) scale(1.08);
+  }
+
+  @keyframes slideInCenter {
+    0% { opacity: 0; transform: translateY(20px) scale(0.85); }
+    50% { transform: translateY(-4px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .status-row{display:flex;align-items:center;gap:12px;margin-top:16px;}
+  .pill{
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.03);font-weight:600;
+    color:rgba(234,246,255,0.9);
+  }
+  .pill.success{background: linear-gradient(90deg, rgba(43,231,166,0.12), rgba(43,231,166,0.06)); color:var(--success); border-color: rgba(43,231,166,0.12);}
+  .pill.locked{color:#ffd2d2;}
+
+  .timer{
+    margin-top:24px;padding:20px 28px;border-radius:16px;background: linear-gradient(135deg, rgba(0,230,255,0.2), rgba(123,44,255,0.2)); border:2px solid rgba(0,230,255,0.5); font-weight:800; font-size:24px;
+    display:inline-block; letter-spacing:2px; color:#00ffff; box-shadow:0 0 30px rgba(0,230,255,0.4), 0 0 60px rgba(123,44,255,0.3), inset 0 0 30px rgba(0,230,255,0.1);
+    text-shadow: 0 0 10px rgba(0,230,255,0.6), 0 0 20px rgba(123,44,255,0.4);
+    animation: timerGlow 2s ease-in-out infinite;
+    font-family: 'Courier New', monospace;
+    white-space: nowrap;
+  }
+
+  @media(max-width:560px){
+    .timer{ font-size:18px; padding:16px 20px; letter-spacing:1px; margin-top:18px; }
+  }
+
+  @keyframes timerGlow {
+    0%, 100% { color: #00ffff; box-shadow: 0 0 30px rgba(0,230,255,0.4), 0 0 60px rgba(123,44,255,0.3), inset 0 0 30px rgba(0,230,255,0.1); text-shadow: 0 0 10px rgba(0,230,255,0.6), 0 0 20px rgba(123,44,255,0.4); }
+    50% { color: #00ddff; box-shadow: 0 0 40px rgba(0,230,255,0.6), 0 0 80px rgba(123,44,255,0.5), inset 0 0 40px rgba(0,230,255,0.2); text-shadow: 0 0 15px rgba(0,230,255,0.8), 0 0 30px rgba(123,44,255,0.6); }
+  }
+
+  .telegram-info{
+    background: rgba(0,136,204,0.1);
+    border: 1px solid rgba(0,136,204,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  
+  .telegram-info p{
+    margin: 8px 0;
+    color: rgba(255,255,255,0.9);
+  }
+  
+  .telegram-info .channel-link{
+    color: var(--telegram-blue);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    display: inline-block;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+  
+  .input-group{
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .input-group input{
+    flex: 1;
+    min-width: 200px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.3);
+    color: white;
+    font-size: 14px;
+  }
+  
+  .input-group input:focus{
+    outline: none;
+    border-color: var(--telegram-blue);
+  }
+  
+  .btn-small{
+    padding: 12px 20px;
+    background: linear-gradient(90deg, var(--success), var(--accent));
+    color: #021;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  .hint{margin-top:12px;color:rgba(234,246,255,0.55);font-size:13px;}
+  .small{font-size:13px;color:rgba(234,246,255,0.6);}
+
+  .user-guide {
+    margin-top: 20px;
+    padding: 12px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: left;
+    border-left: 3px solid var(--telegram-blue);
+  }
+  
+  .user-guide summary {
+    cursor: pointer;
+    color: var(--telegram-blue);
+    font-weight: bold;
+  }
+  
+  .user-guide p {
+    margin: 8px 0;
+    color: rgba(255,255,255,0.8);
+  }
+
+  @media(max-width:560px){
+    .row{flex-direction:column;align-items:center;text-align:center;}
+    .left{flex:0 0 auto;}
+    .right{width:100%;}
+    .btns{justify-content:center;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="card">
+    <div class="glow"></div>
+
+    <div class="row">
+      <div class="left">
+        <div class="lock-wrap" id="lockWrap" title="verification status">
+          <div class="lock" id="lockSvg" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="10" width="16" height="10" rx="2" stroke="rgba(234,246,255,0.95)" stroke-width="1.2" fill="rgba(255,255,255,0.02)"/>
+              <path d="M8 10V8a4 4 0 1 1 8 0v2" stroke="rgba(234,246,255,0.95)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <h1 id="title">Telegram Verification</h1>
+
+        <div class="desc" id="desc">Join our Telegram channel and verify to access all content.</div>
+
+        <!-- status row -->
+        <div class="status-row" id="statusRow" style="display:flex">
+          <div class="pill locked" id="statusPill">Not Verified</div>
+        </div>
+
+        <div class="timer" id="timer" style="display:none">-- : -- : --</div>
+
+        <!-- Telegram Join Section -->
+        <div class="telegram-info" id="telegramSection">
+          <p>📢 Step 1: Join our Telegram Channel</p>
+          <a href="https://t.me/upscclasses24" target="_blank" class="channel-link" id="channelLink">👉 Join Channel 👈</a>
+          
+          <p style="margin-top: 16px;">📱 Step 2: Enter your Telegram Username or Chat ID</p>
+          <div class="input-group">
+            <input type="text" id="telegramUsername" placeholder="e.g., @username or 123456789" value="">
+            <button class="btn-small" id="verifyTelegramBtn">Verify</button>
+          </div>
+          <div class="hint" id="verifyHint">Join channel first, then enter your Telegram username or Chat ID</div>
+          
+          <!-- User Guide Dropdown -->
+          <details class="user-guide">
+            <summary>❓ How to find your Chat ID?</summary>
+            <p>📱 <strong>Option 1:</strong> Send any message to @sahuchatidbot on Telegram - it will reply with your Chat ID</p>
+            <p>🤖 <strong>Option 2:</strong> Start our bot @sahuchatidbot and send /start - it will show your Chat ID</p>
+            <p>💡 <strong>Note:</strong> Chat ID is usually a number like 123456789. Username is like @john (with @ symbol)</p>
+          </details>
+        </div>
+
+        <div class="btns" id="btns">
+          <button class="btn btn-how" id="btnHow" type="button">How to Verify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATUS_URL = '/status';
+const TELEGRAM_VERIFY_URL = '/telegram-verify';
+const HOW_TO_PAGE = '/how-to-verify';
+
+const titleEl = document.getElementById('title');
+const descEl = document.getElementById('desc');
+const statusRow = document.getElementById('statusRow');
+const statusPill = document.getElementById('statusPill');
+const timerEl = document.getElementById('timer');
+const btnHow = document.getElementById('btnHow');
+const lockWrap = document.getElementById('lockWrap');
+const lockSvg = document.getElementById('lockSvg');
+const telegramSection = document.getElementById('telegramSection');
+const telegramUsername = document.getElementById('telegramUsername');
+const verifyTelegramBtn = document.getElementById('verifyTelegramBtn');
+const verifyHint = document.getElementById('verifyHint');
+const channelLink = document.getElementById('channelLink');
+
+// Channel link
+channelLink.href = "https://t.me/+jqGBHjjrHF4wM2Qx";
+
+let isCurrentlyVerified = false;
+
+const STR = {
+  en: {
+    titleVerified: "You are Verified ✅",
+    descVerified: "You can freely use the site.💖💖",
+    verifiedPill: "Verified",
+    titleNot: "Telegram Verification Required 🔒",
+    descNot: "Join our Telegram channel and enter your username or Chat ID to verify.",
+    notVerifiedPill: "Not Verified",
+    howBtn: "How to verify",
+    goHomeBtn: "Go to Home"
+  }
+};
+let LANG = 'en';
+
+function formatHMST(hours, minutes, seconds){
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(hours)}h : ${pad(minutes)}m : ${pad(seconds)}s`;
+}
+
+let countdownInterval = null;
+function startCountdownFromSeconds(totalSec){
+  if(countdownInterval) clearInterval(countdownInterval);
+  let sec = Math.max(0, Math.floor(totalSec));
+  updateTimerDisplay(sec);
+  countdownInterval = setInterval(() => {
+    sec--;
+    if(sec < 0){ clearInterval(countdownInterval); sec = 0; }
+    updateTimerDisplay(sec);
+  }, 1000);
+}
+function updateTimerDisplay(sec){
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  timerEl.textContent = formatHMST(h,m,s);
+}
+
+function setLockState(verified){
+  const svgHTML = verified ? `
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="4" y="10" width="16" height="10" rx="2" fill="${'rgba(43,231,166,0.12)'}" stroke="${'#2be7a6'}" stroke-width="1.4"/>
+    <path d="M8 10V8a4 4 0 1 1 8 0v2" stroke="${'#2be7a6'}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 14l2 2 4-4" stroke="${'#2be7a6'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`
+  : `
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="4" y="10" width="16" height="10" rx="2" fill="rgba(255,255,255,0.02)" stroke="rgba(234,246,255,0.95)" stroke-width="1.2"/>
+    <path d="M8 10V8a4 4 0 1 1 8 0v2" stroke="rgba(234,246,255,0.95)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+  lockSvg.innerHTML = svgHTML;
+  lockWrap.style.borderColor = verified ? 'rgba(43,231,166,0.20)' : 'rgba(255,255,255,0.06)';
+  lockWrap.style.boxShadow = verified ? '0 10px 30px rgba(43,231,166,0.06)' : '0 10px 30px rgba(0,0,0,0.6)';
+}
+
+function renderNotVerified(){
+  setLockState(false);
+  statusRow.style.display = 'flex';
+  statusPill.className = 'pill locked';
+  statusPill.textContent = STR[LANG].notVerifiedPill;
+  timerEl.style.display = 'none';
+  telegramSection.style.display = 'block';
+  btnHow.style.display = 'inline-block';
+  btnHow.classList.remove('home');
+  btnHow.textContent = STR[LANG].howBtn;
+  isCurrentlyVerified = false;
+
+  titleEl.textContent = STR[LANG].titleNot;
+  descEl.textContent = STR[LANG].descNot;
+}
+
+function renderVerified(remainingSec){
+  setLockState(true);
+  statusRow.style.display = 'flex';
+  statusPill.className = 'pill success';
+  statusPill.textContent = STR[LANG].verifiedPill;
+
+  titleEl.textContent = STR[LANG].titleVerified;
+  descEl.textContent = STR[LANG].descVerified;
+  telegramSection.style.display = 'none';
+  btnHow.style.display = 'inline-block';
+  btnHow.textContent = STR[LANG].goHomeBtn;
+  btnHow.classList.add('home');
+  isCurrentlyVerified = true;
+
+  timerEl.style.display = 'inline-block';
+  startCountdownFromSeconds(remainingSec);
+}
+
+async function fetchStatusAndRender(){
+  try{
+    const res = await fetch(STATUS_URL, { method: 'GET', credentials: 'same-origin' });
+    if(!res.ok) throw new Error('status fetch failed');
+    const data = await res.json();
+    if(data && data.verified){
+      let remainingSec = 0;
+      if(typeof data.hours_left === 'number' || typeof data.minutes_left === 'number' || typeof data.seconds_left === 'number'){
+        const h = Number(data.hours_left||0), m = Number(data.minutes_left||0), s = Number(data.seconds_left||0);
+        remainingSec = (h*3600) + (m*60) + s;
+      } else {
+        remainingSec = 72 * 3600;
+      }
+      renderVerified(remainingSec);
+    } else {
+      renderNotVerified();
+    }
+  }catch(err){
+    console.error('status error', err);
+    renderNotVerified();
+  }
+}
+
+btnHow.addEventListener('click', () => {
+  if(isCurrentlyVerified){
+    window.location.href = '/';
+  } else {
+    window.location.href = HOW_TO_PAGE;
+  }
+});
+
+verifyTelegramBtn.addEventListener('click', async () => {
+  const inputValue = telegramUsername.value.trim();
+  if(!inputValue){
+    verifyHint.textContent = 'Please enter your Telegram username or Chat ID';
+    verifyHint.style.color = '#ff6b6b';
+    return;
+  }
+  
+  verifyTelegramBtn.disabled = true;
+  verifyTelegramBtn.textContent = 'Verifying...';
+  verifyHint.textContent = 'Verifying...';
+  verifyHint.style.color = 'rgba(234,246,255,0.55)';
+  
+  try{
+    const res = await fetch(TELEGRAM_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: inputValue }),  // Backend pe 'username' hi expect kar raha hai
+      credentials: 'same-origin'
+    });
+    
+    const data = await res.json();
+    
+    if(data.success){
+      verifyHint.textContent = '✅ Verification successful! Redirecting...';
+      verifyHint.style.color = '#2be7a6';
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } else {
+      verifyHint.textContent = data.error || '❌ Verification failed. Make sure you joined the channel.';
+      verifyHint.style.color = '#ff6b6b';
+      verifyTelegramBtn.disabled = false;
+      verifyTelegramBtn.textContent = 'Verify';
+    }
+  }catch(e){
+    console.error('telegram verify error', e);
+    verifyHint.textContent = '❌ Error connecting to server';
+    verifyHint.style.color = '#ff6b6b';
+    verifyTelegramBtn.disabled = false;
+    verifyTelegramBtn.textContent = 'Verify';
+  }
+});
+
+fetchStatusAndRender();
+
+</script>
+</body>
+</html>

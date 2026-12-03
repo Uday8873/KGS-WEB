@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Today's Class - Study mate × Sunny</title>
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #fff6d9 40%, #ffecb3 80%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 0;
+      padding: 24px 24px 0 24px;
+      position: relative;
+    }
+
+    .brand-title {
+      font-size: 2em;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      background: linear-gradient(90deg, #ffd700 40%, #1a237e 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: block;
+      margin-right: auto;
+      padding-top: 4px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.1em;
+      font-weight: bold;
+      margin: 0 0 8px 0;
+      letter-spacing: 1px;
+      color: #1a237e;
+      text-shadow: 0 2px 8px #ffd70040;
+    }
+
+    /* Updated Today’s Class Section */
+    .class-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+      margin: 40px auto;
+      padding: 20px;
+      width: 95%;
+      max-width: 1100px;
+      box-sizing: border-box;
+    }
+
+    .class-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      border: 2px solid #ffce00;
+      box-shadow: 0 4px 14px rgba(255, 204, 0, 0.4);
+      padding: 18px 16px 16px;
+      width: 320px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    .class-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px rgba(255, 200, 0, 0.5);
+    }
+
+    .class-card img {
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .class-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.1em;
+      font-weight: bold;
+      color: #1a237e;
+      text-align: left;
+    }
+
+    .time-row {
+      color: #1a237e;
+      font-weight: 600;
+      font-size: 0.95em;
+      margin-bottom: 4px;
+    }
+
+    .subject-row {
+      color: #444;
+      font-size: 0.9em;
+      margin-bottom: 6px;
+    }
+
+    .class-card .class-btn {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9em;
+      margin-right: 6px;
+      margin-top: 6px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .join-btn {
+      background: #ffd700;
+      color: #1a237e;
+    }
+
+    .watch-btn {
+      background: #1a237e;
+      color: #ffd700;
+    }
+
+    .pdf-btn {
+      background: #ff9800;
+      color: #fff;
+    }
+
+    .class-btn:hover {
+      transform: scale(1.04);
+      filter: brightness(1.05);
+    }
+
+    /* Skeleton Loader Cleaned Up */
+    .skeleton-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      border: 2px solid #ffd700;
+      padding: 18px 16px;
+      width: 320px;
+      height: 260px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .skeleton-thumb,
+    .skeleton-line {
+      background: linear-gradient(90deg, #ececec 25%, #f5f5f5 50%, #ececec 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.3s infinite linear;
+    }
+
+    .skeleton-thumb {
+      width: 100%;
+      height: 150px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .skeleton-line {
+      height: 16px;
+      width: 80%;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }
+
+    .skeleton-line.short {
+      width: 50%;
+    }
+
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="class-list" id="todayClassList"></div>
+
+  <script>
+    function getBatchId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('batch_id') || '591';
+    }
+
+    function skeletonLoader() {
+      let skeletons = '';
+      for (let i = 0; i < 3; i++) {
+        skeletons += `
+          <div class="skeleton-card">
+            <div class="skeleton-thumb"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+          </div>`;
+      }
+      return skeletons;
+    }
+
+    function formatTimeRange(start, end) {
+      const opts = { hour: '2-digit', minute: '2-digit', hour12: true };
+      try {
+        return `${new Date(start).toLocaleTimeString('en-US', opts)} - ${new Date(end).toLocaleTimeString('en-US', opts)}`;
+      } catch {
+        return '';
+      }
+    }
+
+    async function fetchTodayClasses() {
+      const batchId = getBatchId();
+      const container = document.getElementById("todayClassList");
+      container.innerHTML = skeletonLoader();
+
+      try {
+        const res = await fetch(`/api/today/${batchId}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        const data = await res.json();
+        const todayClasses = data.todayclasses || [];
+        if (todayClasses.length === 0) {
+          container.innerHTML = '<p style="text-align:center;">No classes for today</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+        todayClasses.forEach(cls => {
+          const defaultThumb = "https://yt3.googleusercontent.com/vDjxd7t01ap3GcvkSzp6y-mJRnkef2biKQZwiP-MkNMKK6YTkYMvtXfinQSqWLYyKVaMcMVH4n0=s160-c-k-c0x00ffffff-no-rj";
+          const thumb = `<img src="${cls.thumb || defaultThumb}" alt="thumb">`;
+          const subject = cls.subject || (cls.lesson && cls.lesson.name) || '';
+          const teacher = cls.teacher || '';
+          const time = formatTimeRange(cls.published_at || cls.start_at, cls.end_at);
+          let joinUrl = cls.link || cls.video_url || cls.hd_video_url || '';
+          let watchUrl = cls.video_url || cls.hd_video_url || '';
+
+          const card = document.createElement("div");
+          card.className = "class-card";
+          card.innerHTML = `
+            ${thumb}
+            <h3>${cls.name || ''}</h3>
+            <div class="time-row">${time}</div>
+            <div class="subject-row">${subject}</div>
+            <div>${teacher}</div>
+            <div>
+              ${joinUrl ? `<a href="${joinUrl}" target="_blank" class="class-btn join-btn">Join Class</a>` : ''}
+              ${watchUrl ? `<a href="${watchUrl}" target="_blank" class="class-btn watch-btn">Watch Class</a>` : ''}
+              ${Array.isArray(cls.pdfs) ? cls.pdfs.map(pdf =>
+                `<a href="${pdf.url}" target="_blank" class="class-btn pdf-btn">Lecture PDF</a>`
+              ).join('') : ''}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (e) {
+        container.innerHTML = '<p>Error loading today\'s classes.</p>';
+      }
+    }
+
+    fetchTodayClasses();
+  </script>
+</body>
+</html>

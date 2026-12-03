@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson Details - 📌 BATCH KE ADDA BY UDAY SETTY</title>
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f0ff 0%, #ffe0b2 100%);
+            margin: 0;
+            padding: 0;
+        }
+        
+        .sticky-header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 18px;
+            background: #1a237e;
+            /* solid blue */
+            color: #fff;
+            padding: 1rem 1.5rem 1rem 1rem;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            box-shadow: 0 4px 12px rgba(26, 35, 126, 0.10);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .sticky-header .back-button {
+            background: #ff9800;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 0;
+            box-shadow: 0 2px 8px #ff9800a0;
+        }
+        
+        .sticky-header .back-button:hover {
+            background: #fb8c00;
+        }
+        
+        #lessonTitle {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            flex: 1;
+            text-align: left;
+            color: #fff;
+            letter-spacing: 0.01em;
+        }
+        
+        .sticky-tabs {
+            position: sticky;
+            top: 68px;
+            /* height of sticky-header + margin */
+            z-index: 9;
+            /* Remove blue background, keep transparent */
+            background: transparent;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+        
+        .main-content-area {
+            width: 100%;
+            max-width: 1200px;
+            /* increased from 900px */
+            margin: 0 auto 2rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 32px;
+            margin: 0 auto 0.5rem auto;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            background: #fff;
+            border-bottom: 2px solid #e0e0e0;
+            width: 100%;
+            max-width: 600px;
+            justify-content: center;
+        }
+        
+        .tab {
+            padding: 12px 32px;
+            cursor: pointer;
+            background: #fff;
+            color: #1a237e;
+            border: none;
+            outline: none;
+            font-size: 1.1em;
+            border-radius: 10px 10px 0 0;
+            margin-right: 0;
+            border-bottom: 2px solid transparent;
+            transition: background 0.2s, border-bottom 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .tab i.material-icons {
+            font-size: 1.3em;
+            color: #ff9800;
+            margin-right: 4px;
+        }
+        
+        .tab::after {
+            content: "";
+            display: block;
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: #ff9800;
+            transition: all 0.3s cubic-bezier(.4, 0, .2, 1);
+            transform: translateX(-50%);
+        }
+        
+        .tab:hover::after {
+            width: 80%;
+        }
+        
+        .tab.active::after {
+            width: 100%;
+            background: #ff9800;
+        }
+        
+        .tab-content {
+            background: #fff;
+            border-radius: 0 0 12px 12px;
+            padding: 20px;
+            min-height: 200px;
+            box-shadow: 0 0 8px rgba(26, 35, 126, 0.10);
+            width: 100%;
+            max-width: 1200px;
+            /* increased from 600px */
+            margin: 0 auto 0 auto;
+            padding-bottom: 40px;
+        }
+        
+        .video-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 32px;
+            justify-items: center;
+            align-items: stretch;
+            margin: 0 auto 40px auto;
+            /* increased bottom margin for gap */
+            padding: 10px 0;
+            width: 100%;
+            max-width: 1200px;
+            /* increased from 900px */
+        }
+        
+        .notes-list {
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            justify-items: center;
+            margin-bottom: 40px;
+            /* extra gap below notes */
+        }
+        
+        .video-card {
+            background: linear-gradient(135deg, #fff 70%, #ffe0b2 100%);
+            border: 2px solid #ff9800;
+            box-shadow: 0 2px 8px #ff9800a0;
+            border-radius: 12px;
+            padding: 16px;
+            width: 320px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px #ff9800c0;
+        }
+        
+        .video-thumb {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            background-color: #f0f0f0;
+            transition: opacity 0.3s;
+        }
+        
+        .video-thumb.loading {
+            opacity: 0.5;
+        }
+        
+        .video-info {
+            margin-bottom: 12px;
+        }
+        
+        .video-title,
+        .note-title {
+            font-weight: bold;
+            color: #1a237e;
+            margin-bottom: 8px;
+        }
+        
+        .video-date {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+        
+        .video-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .video-actions a,
+        .note-link {
+            display: inline-block;
+            padding: 7px 16px;
+            background: #1a237e;
+            color: #fff;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.98em;
+            transition: background 0.2s;
+        }
+        
+        .video-actions a:hover,
+        .note-link:hover {
+            background: #3949ab;
+        }
+        
+        .empty-msg {
+            color: #888;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 400px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            border: none;
+        }
+        
+        .modal-title {
+            color: #1976D2;
+            text-align: center;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #E3F2FD;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .modal-option {
+            background: linear-gradient(45deg, #2196F3, #64B5F6);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin: 8px 0;
+            transition: all 0.2s;
+            text-align: left;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(33, 150, 243, 0.2);
+        }
+        
+        .modal-option:hover {
+            background: linear-gradient(45deg, #1976D2, #2196F3);
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+        }
+        
+        .close-modal {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            background: #E3F2FD;
+            color: #1976D2;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+        }
+        
+        .close-modal:hover {
+            background: #1976D2;
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        .progress-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 2000;
+        }
+        
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #2196F3, #64B5F6);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            margin: 10px 0;
+            color: #333;
+        }
+        
+        .note-card {
+            background: linear-gradient(135deg, #fff 70%, #e3f2fd 100%);
+            border: 2px solid #2196F3;
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            width: 300px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .note-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+        
+        .note-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+        
+        .notes-list {
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            justify-items: center;
+        }
+        /* Sticky header styles */
+        
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: linear-gradient(135deg, #e3f0ff 0%, #ffe0b2 100%);
+            padding-bottom: 10px;
+        }
+        /* Fade-in animation for cards and tabs */
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+        /* Skeleton loader styles */
+        
+        .skeleton-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            justify-items: center;
+            align-items: stretch;
+            margin: 0 auto;
+            padding: 10px 0;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        .skeleton-card {
+            background: #f5f5f5;
+            border-radius: 12px;
+            width: 320px;
+            height: 260px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .skeleton-thumb {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(90deg, #ececec 25%, #f5f5f5 50%, #ececec 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.2s infinite linear;
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .skeleton-line {
+            height: 18px;
+            width: 80%;
+            margin: 16px auto 0 auto;
+            background: linear-gradient(90deg, #ececec 25%, #f5f5f5 50%, #ececec 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.2s infinite linear;
+            border-radius: 4px;
+        }
+        
+        .skeleton-line.short {
+            width: 50%;
+            margin-top: 10px;
+        }
+        
+        @keyframes skeleton-loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+        
+        @media (max-width: 1300px) {
+            .main-content-area,
+            .video-list,
+            .skeleton-list,
+            .tab-content {
+                max-width: 1000px;
+            }
+        }
+        
+        @media (max-width: 1000px) {
+            .main-content-area,
+            .video-list,
+            .skeleton-list,
+            .tab-content {
+                max-width: 650px;
+            }
+            .video-list,
+            .skeleton-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 700px) {
+            .main-content-area,
+            .video-list,
+            .skeleton-list,
+            .tab-content {
+                max-width: 100%;
+                padding: 0;
+            }
+            .video-list,
+            .skeleton-list {
+                grid-template-columns: 1fr;
+            }
+            .tabs {
+                gap: 10px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .tabs {
+                font-size: 0.95em;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NL1TBD5YXB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-NL1TBD5YXB');
+    </script>
+</head>
+
+<body>
+    <div class="sticky-header">
+        <button class="back-button" onclick="window.history.back()">
+            <span style="font-family:Arial;font-size:1.2em;vertical-align:middle;">&#8592;</span> Back
+        </button>
+        <h2 id="lessonTitle" style="display:inline-block; vertical-align:middle;">Loading...</h2>
+    </div>
+    <div class="sticky-tabs">
+        <div class="tabs">
+            <button class="tab active" id="tab-classes" onclick="switchTab('classes')">
+                <i class="material-icons">ondemand_video</i>
+                Classes
+            </button>
+            <button class="tab" id="tab-notes" onclick="switchTab('notes')">
+                <i class="material-icons">description</i>
+                Notes
+            </button>
+        </div>
+    </div>
+    <div class="main-content-area">
+        <div class="tab-content" id="tabContent">
+            <!-- Skeleton loader will be injected here -->
+        </div>
+    </div>
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <div class="modal-title" id="modalTitle">Video Options</div>
+            <div class="modal-options" id="modalOptions">
+                <!-- Options will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+    <div id="progressModal" class="progress-modal">
+        <h3>Downloading PDF...</h3>
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="progressText" class="progress-text">0%</div>
+    </div>
+    <script>
+        function getParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+        const lessonId = getParam('lesson_id');
+        let lessonData = null;
+
+        // Skeleton loader HTML
+        function skeletonLoader(type = 'video') {
+            let count = window.innerWidth < 700 ? 2 : 3;
+            let skeletons = '';
+            for (let i = 0; i < count; i++) {
+                skeletons += `
+                <div class="skeleton-card fade-in" style="animation-delay:${i * 0.1}s">
+                    <div class="skeleton-thumb"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>`;
+            }
+            return `<div class="skeleton-list">${skeletons}</div>`;
+        }
+
+        async function fetchLesson() {
+            if (!lessonId) {
+                document.getElementById('tabContent').innerHTML = '<p>Lesson ID not found.</p>';
+                return;
+            }
+            document.getElementById('tabContent').innerHTML = skeletonLoader();
+            const apiUrl = `/api/lesson/${lessonId}`;
+            const res = await fetch(apiUrl, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            lessonData = await res.json();
+            // Update lesson title
+            document.getElementById('lessonTitle').textContent = lessonData.name || 'Lesson Details';
+            document.title = `${lessonData.name} - 📌 BATCH KE ADDA BY VIJAY SAHU`;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `${day}-${month}-${year} ${hours}:${minutes}`;
+        }
+
+        function renderClasses() {
+            const videos = lessonData && lessonData.videos ? lessonData.videos : [];
+            if (!videos.length) {
+                document.getElementById('tabContent').innerHTML = '<div class="empty-msg">No classes found.</div>';
+                return;
+            }
+            const defaultThumb = "https://i.postimg.cc/HLCtjnQZ/IMG-20260123-100630-108.jpg";
+            let html = '<div class="video-list">';
+            videos.forEach((video, idx) => {
+                const formattedDate = formatDate(video.published_at);
+                html += `<div class="video-card fade-in" style="animation-delay:${idx * 0.07}s" onclick="showVideoOptions(${video.id}, '${video.name.replace(/'/g, "\\'")}')">
+                    <img src="${video.thumb || defaultThumb}" class="video-thumb loading" 
+                         alt="${video.name}"
+                         onload="this.classList.remove('loading')"
+                         onerror="this.src='${defaultThumb}'; this.classList.remove('loading')">
+                    <div class="video-title">${video.name}</div>
+                    <div class="video-date">Published: ${formattedDate}</div>
+                </div>`;
+            });
+            html += '</div>';
+            document.getElementById('tabContent').innerHTML = html;
+        }
+
+        function renderNotes() {
+            const notes = lessonData && lessonData.notes ? lessonData.notes : [];
+            if (!notes.length) {
+                document.getElementById('tabContent').innerHTML = '<div class="empty-msg">No notes found.</div>';
+                return;
+            }
+            let html = '<div class="notes-list">';
+            notes.forEach((note, idx) => {
+                const formattedDate = formatDate(note.published_at);
+                html += `<div class="note-card fade-in" style="animation-delay:${idx * 0.07}s" onclick="showVideoOptions(${note.id}, '${note.name.replace(/'/g, "\\'")}')">
+                    <div class="note-title">${note.name}</div>
+                    <div class="video-date">Published: ${formattedDate}</div>
+                </div>`;
+            });
+            html += '</div>';
+            document.getElementById('tabContent').innerHTML = html;
+        }
+
+        async function switchTab(tab) {
+            document.getElementById('tab-classes').classList.remove('active');
+            document.getElementById('tab-notes').classList.remove('active');
+            document.getElementById('tabContent').innerHTML = skeletonLoader(tab === 'notes' ? 'note' : 'video');
+            if (!lessonData) await fetchLesson();
+            if (tab === 'classes') {
+                document.getElementById('tab-classes').classList.add('active');
+                renderClasses();
+            } else {
+                document.getElementById('tab-notes').classList.add('active');
+                renderNotes();
+            }
+        }
+
+        function showVideoOptions(videoId, videoName) {
+            document.getElementById('modalTitle').textContent = videoName;
+            const modal = document.getElementById('videoModal');
+            const optionsDiv = document.getElementById('modalOptions');
+            optionsDiv.innerHTML = 'Loading...';
+
+            fetch(`/api/video/${videoId}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    let options = '';
+                    if (lessonData.notes && lessonData.notes.find(n => n.id === videoId)) {
+                        // Notes handling
+                        const pdfUrl = data.video_url;
+                        const pdfTitle = videoName;
+
+                        options += `<a class="modal-option" 
+                            href="/view-pdf?url=${encodeURIComponent(pdfUrl)}&title=${encodeURIComponent(pdfTitle)}" 
+                            target="_blank">📄 View Note PDF</a>`;
+
+                        options += `<a class="modal-option" 
+                            onclick="downloadPDF('${pdfUrl}', '${pdfTitle}')"
+                            href="javascript:void(0)">⬇️ Download Note PDF</a>`;
+                    } else {
+                        // Video handling - restore original options
+                        if (data.hd_video_url) {
+                            options += `<a class="modal-option" href="${data.hd_video_url}" target="_blank">
+                                📺 Watch Class</a>`;
+                        }
+                        if (data.pdfs && data.pdfs.length > 0) {
+                            const pdfUrl = data.pdfs[0].url;
+                            const pdfTitle = data.pdfs[0].title || 'Lecture PDF';
+
+                            options += `<a class="modal-option" 
+                                href="/view-pdf?url=${encodeURIComponent(pdfUrl)}&title=${encodeURIComponent(pdfTitle)}" 
+                                target="_blank">📄 View Lecture PDF</a>`;
+
+                            options += `<a class="modal-option" 
+                                onclick="downloadPDF('${pdfUrl}', '${pdfTitle}')"
+                                href="javascript:void(0)">⬇️ Download Lecture PDF</a>`;
+                        }
+                        if (data.video_url) {
+                            options += `<a class="modal-option" href="${data.video_url}" target="_blank">
+                                🎥 Watch Class (Link 02)</a>`;
+                        }
+                    }
+                    optionsDiv.innerHTML = options;
+                })
+                .catch(err => {
+                    optionsDiv.innerHTML = 'Error loading options';
+                });
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('videoModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('videoModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            switchTab('classes');
+        });
+
+        // Add this new function for handling PDF downloads
+        function downloadPDF(url, filename) {
+            const progressModal = document.getElementById('progressModal');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            progressModal.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = '0%';
+
+            fetch(url)
+                .then(response => {
+                    const contentLength = response.headers.get('content-length');
+                    const total = parseInt(contentLength, 10);
+                    let loaded = 0;
+
+                    const reader = response.body.getReader();
+                    const chunks = [];
+
+                    return new Promise((resolve, reject) => {
+                        function push() {
+                            reader.read().then(({
+                                done,
+                                value
+                            }) => {
+                                if (done) {
+                                    progressModal.style.display = 'none';
+                                    resolve(new Blob(chunks));
+                                    return;
+                                }
+                                chunks.push(value);
+                                loaded += value.length;
+
+                                const progress = Math.round((loaded / total) * 100);
+                                progressFill.style.width = `${progress}%`;
+                                progressText.textContent = `${progress}% (${(loaded/1048576).toFixed(1)}MB / ${(total/1048576).toFixed(1)}MB)`;
+
+                                push();
+                            });
+                        }
+                        push();
+                    });
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                })
+                .catch(() => {
+                    progressModal.style.display = 'none';
+                    alert('Download failed! Please try again.');
+                });
+        }
+    </script>
+</body>
+
+</html>

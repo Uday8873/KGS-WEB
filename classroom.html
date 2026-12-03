@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classroom</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#1a237e;--navy-light:#3949ab;--gold:#f59e0b;--gold-pale:rgba(245,158,11,0.1);--bg:#eef0f8;--card:#fff;--text:#1e1e2e;--muted:#6b7280;--r:14px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);padding:16px;min-height:100vh;}
+    .heading{font-family:'Baloo 2',sans-serif;font-size:1.15rem;font-weight:800;color:var(--navy);margin-bottom:16px;}
+    .topics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+    .topic-card{
+      background:var(--card);border-radius:var(--r);
+      padding:18px 16px;cursor:pointer;
+      box-shadow:0 2px 10px rgba(26,35,126,0.07);
+      border:1.5px solid rgba(26,35,126,0.07);
+      transition:transform 0.22s,box-shadow 0.22s;
+      position:relative;overflow:hidden;
+    }
+    .topic-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--navy),var(--gold));}
+    .topic-card:hover{transform:translateY(-5px);box-shadow:0 10px 28px rgba(26,35,126,0.15);}
+    .topic-name{font-family:'Baloo 2',sans-serif;font-size:0.95rem;font-weight:700;color:var(--navy);margin-bottom:12px;line-height:1.35;}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;}
+    .stat-pill{
+      display:inline-flex;align-items:center;gap:5px;
+      background:var(--gold-pale);
+      border:1px solid rgba(245,158,11,0.2);
+      padding:5px 10px;border-radius:50px;
+      font-size:0.75rem;font-weight:700;color:#92400e;
+    }
+    .stat-pill .material-icons{font-size:0.9rem;color:var(--gold);}
+    .sk-line{background:linear-gradient(90deg,#e8eaf6 25%,#f0f2ff 50%,#e8eaf6 75%);background-size:200% 100%;animation:sk 1.4s infinite linear;border-radius:8px;}
+    @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:0.95rem;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="heading">📚 Classroom</div>
+  <div id="grid"></div>
+  <script>
+    function skeleton(){
+      return `<div class="topics-grid">${Array(8).fill(0).map(()=>`
+        <div class="topic-card" style="cursor:default;">
+          <div class="sk-line" style="height:18px;width:80%;margin-bottom:14px;"></div>
+          <div style="display:flex;gap:8px;">
+            <div class="sk-line" style="height:28px;width:80px;border-radius:50px;"></div>
+            <div class="sk-line" style="height:28px;width:80px;border-radius:50px;"></div>
+          </div>
+        </div>`).join('')}</div>`;
+    }
+    async function load(){
+      const g=document.getElementById('grid');
+      g.innerHTML=skeleton();
+      try{
+        const res=await fetch(`/api/classroom/${new URLSearchParams(location.search).get('batch_id')||'591'}`,{headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const {classroom:topics=[]}=await res.json();
+        if(!topics.length){g.innerHTML='<div class="empty">Koi topic nahi mila</div>';return;}
+        g.innerHTML='<div class="topics-grid"></div>';
+        const grid=g.querySelector('.topics-grid');
+        topics.forEach(t=>{
+          const card=document.createElement('div');
+          card.className='topic-card';
+          card.innerHTML=`
+            <div class="topic-name">${t.name}</div>
+            <div class="stats">
+              <div class="stat-pill"><span class="material-icons">ondemand_video</span>${t.videos} Videos</div>
+              <div class="stat-pill"><span class="material-icons">description</span>${t.notes} Notes</div>
+            </div>`;
+          card.addEventListener('click',()=>window.top.location.href=`/lesson.html?lesson_id=${t.id}`);
+          grid.appendChild(card);
+        });
+      }catch{
+        g.innerHTML='<div class="empty">Error loading topics</div>';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

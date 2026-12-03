@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Updates</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NL1TBD5YXB"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-NL1TBD5YXB');</script>
+  <style>
+    :root {
+      --navy:#1a237e;--navy-light:#3949ab;
+      --gold:#f59e0b;--gold-pale:rgba(245,158,11,0.1);
+      --bg:#eef0f8;--card:#fff;--text:#1e1e2e;--muted:#6b7280;
+      --r:16px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);padding:16px;min-height:100vh;}
+
+    .page-heading{
+      font-family:'Baloo 2',sans-serif;
+      font-size:1.15rem;font-weight:800;
+      color:var(--navy);margin-bottom:16px;
+      display:flex;align-items:center;gap:8px;
+    }
+
+    .updates-list{display:flex;flex-direction:column;gap:12px;}
+
+    .update-card{
+      background:var(--card);
+      border-radius:var(--r);
+      padding:14px 16px;
+      display:flex;gap:14px;align-items:flex-start;
+      box-shadow:0 2px 10px rgba(26,35,126,0.07);
+      border:1.5px solid rgba(26,35,126,0.06);
+      border-left:4px solid var(--navy);
+      transition:transform 0.2s,box-shadow 0.2s;
+    }
+    .update-card:hover{transform:translateX(4px);box-shadow:0 4px 20px rgba(26,35,126,0.12);}
+
+    .update-icon-wrap{
+      width:44px;height:44px;flex-shrink:0;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--navy),var(--navy-light));
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 3px 10px rgba(26,35,126,0.25);
+    }
+    .update-icon-wrap .material-icons{font-size:1.2rem;color:#fff;}
+
+    .update-content{flex:1;min-width:0;}
+    .update-date{
+      font-size:0.75rem;font-weight:700;
+      color:var(--gold);
+      margin-bottom:5px;
+      display:flex;align-items:center;gap:4px;
+    }
+    .update-date .material-icons{font-size:0.85rem;}
+    .update-text{
+      font-size:0.9rem;line-height:1.55;
+      color:var(--text);
+    }
+
+    /* skeleton */
+    .sk-line{background:linear-gradient(90deg,#e8eaf6 25%,#f0f2ff 50%,#e8eaf6 75%);background-size:200% 100%;animation:sk 1.4s infinite linear;border-radius:8px;}
+    @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .sk-card{
+      background:var(--card);border-radius:var(--r);
+      padding:14px 16px;display:flex;gap:14px;
+      box-shadow:0 2px 10px rgba(26,35,126,0.07);
+      border:1.5px solid rgba(26,35,126,0.06);
+    }
+
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+    .empty-state .icon{font-size:3rem;margin-bottom:12px;}
+    .empty-state p{font-size:0.95rem;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="page-heading">🔔 Announcements</div>
+  <div id="container"></div>
+
+  <script>
+    function getBatchId() { return new URLSearchParams(location.search).get('batch_id') || '591'; }
+    function formatDate(d) {
+      try { return new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}); }
+      catch { return d || ''; }
+    }
+    function skeleton() {
+      return `<div class="updates-list">${Array(5).fill(0).map(()=>`
+        <div class="sk-card">
+          <div class="sk-line" style="width:44px;height:44px;border-radius:12px;flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="sk-line" style="height:12px;width:40%;margin-bottom:8px;"></div>
+            <div class="sk-line" style="height:14px;width:90%;margin-bottom:6px;"></div>
+            <div class="sk-line" style="height:14px;width:70%;"></div>
+          </div>
+        </div>`).join('')}</div>`;
+    }
+    async function load() {
+      const c = document.getElementById('container');
+      c.innerHTML = skeleton();
+      try {
+        const res = await fetch(`/api/updates/${getBatchId()}`, {headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const data = await res.json();
+        let items = [];
+        if (Array.isArray(data)) items = data;
+        else if (Array.isArray(data.announcements)) items = data.announcements;
+        else if (Array.isArray(data.updates)) items = data.updates;
+
+        if (!items.length) {
+          c.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Koi update nahi hai abhi</p></div>`;
+          return;
+        }
+        c.innerHTML = '<div class="updates-list"></div>';
+        const list = c.querySelector('.updates-list');
+        items.forEach(upd => {
+          const card = document.createElement('div');
+          card.className = 'update-card';
+          card.innerHTML = `
+            <div class="update-icon-wrap"><span class="material-icons">campaign</span></div>
+            <div class="update-content">
+              <div class="update-date">
+                <span class="material-icons">access_time</span>
+                ${formatDate(upd.published_at || upd.date || '')}
+              </div>
+              <div class="update-text">${upd.content || upd.text || ''}</div>
+            </div>`;
+          list.appendChild(card);
+        });
+      } catch {
+        c.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error loading updates</p></div>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
